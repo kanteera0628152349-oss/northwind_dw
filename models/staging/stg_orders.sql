@@ -1,23 +1,13 @@
 select
-    id as order_id,
-    employee_id,
+    'current'                                           as source_system,
+    id                                                  as order_id,
     customer_id,
-    cast(try_strptime(order_date,   '%m/%d/%Y') as date),
-    cast(try_strptime(shipped_date, '%m/%d/%Y') as date),
+    employee_id,
     shipper_id,
-    ship_name,
-    ship_address,
-    ship_city,
-    ship_state_province,
-    ship_zip_postal_code,
-    ship_country_region,
-    shipping_fee,
-    taxes,
+    cast(strptime(order_date,   '%m/%d/%Y %H:%M:%S') as date) as order_date,
+    cast(strptime(shipped_date, '%m/%d/%Y %H:%M:%S') as date) as shipped_date,
+    cast(strptime(paid_date,    '%m/%d/%Y %H:%M:%S') as date) as paid_date,
     payment_type,
-    cast(try_strptime(paid_date, '%m/%d/%Y') as date),
-    notes,
-    tax_rate,
-    tax_status_id,
-    status_id as order_status_id,
-    'current' as source_system
-from {{source('raw', 'orders')}}
+    shipping_fee,
+    status_id
+from {{ source('raw', 'orders') }}                      as orders
